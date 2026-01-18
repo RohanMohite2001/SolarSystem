@@ -1,0 +1,13 @@
+﻿  main.cpp
+C:\Users\hp\source\repos\Solar System\Solar System\main.cpp(181,22): warning C4244: 'initializing': conversion from 'double' to 'float', possible loss of data
+C:\Users\hp\source\repos\Solar System\Solar System\main.cpp(230,25): warning C4244: 'initializing': conversion from 'double' to 'float', possible loss of data
+C:\Users\hp\source\repos\Solar System\Solar System\main.cpp(339,27): warning C4244: 'initializing': conversion from 'double' to 'float', possible loss of data
+C:\Users\hp\source\repos\Solar System\Solar System\main.cpp(367,20): warning C4244: 'initializing': conversion from 'double' to 'float', possible loss of data
+C:\Users\hp\source\repos\Solar System\Solar System\main.cpp(368,20): warning C4244: 'initializing': conversion from 'double' to 'float', possible loss of data
+C:\Users\hp\source\repos\Solar System\Solar System\main.cpp(489,17): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
+C:\Users\hp\source\repos\Solar System\Solar System\main.cpp(490,17): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
+C:\Users\hp\source\repos\Solar System\Solar System\main.cpp(494,19): warning C4244: 'initializing': conversion from 'double' to 'float', possible loss of data
+C:\Users\hp\source\repos\Solar System\Solar System\main.cpp(495,19): warning C4244: 'initializing': conversion from 'double' to 'float', possible loss of data
+C:\Users\hp\source\repos\Solar System\Solar System\main.cpp(497,13): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
+C:\Users\hp\source\repos\Solar System\Solar System\main.cpp(498,13): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
+  Solar System.vcxproj -> C:\Users\hp\source\repos\Solar System\x64\Debug\Solar System.exe
