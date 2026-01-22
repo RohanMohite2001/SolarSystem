@@ -1,5 +1,6 @@
 ﻿#include <glad/glad.h>
 #include <GLFW/glfw3.h>
+#include <algorithm>
 #include <iostream>
 #include <vector>
 #include <cmath>
@@ -76,9 +77,6 @@ int SCR_HEIGHT = 600;
 float lastX = SCR_WIDTH / 2.0f;
 float lastY = SCR_HEIGHT / 2.0f;
 
-float yaw = -90.0f;
-float pitch = 0;
-
 float fov = 45.0f;
 
 bool isFirstMove = true;
@@ -87,11 +85,24 @@ bool isMouseClick = false;
 float aspect = (float)SCR_WIDTH / (float)SCR_HEIGHT;
 double G = 1.0;//6.6743f * pow(10.0, -11.0);
 
+//fixed delta time
+float accumulator = 0.0f;
+const float fixedDeltaTime = 0.01f;
 
 //Camera
-glm::vec3 cameraPos = glm::vec3(0.0f, 0.0f, 3.0f);
-glm::vec3 cameraFront = glm::vec3(0.0f, 0.0f, -1.0f);
+// glm::vec3 cameraPos = glm::vec3(0.0f, 0.0f, 3.0f);
+// glm::vec3 cameraFront = glm::vec3(0.0f, 0.0f, -1.0f);
+// glm::vec3 cameraUp = glm::vec3(0.0f, 1.0f, 0.0f);
+//
+// float yaw = -90.0f;
+// float pitch = 0;
+
+glm::vec3 cameraPos = glm::vec3(0.0f, 3.0f, 6.0f); 
+glm::vec3 cameraFront = glm::normalize(glm::vec3(0.0f, -0.5f, -1.0f)); 
 glm::vec3 cameraUp = glm::vec3(0.0f, 1.0f, 0.0f);
+
+float yaw = -90.0f;
+float pitch = -25.0f;
 
 GLFWwindow* startGLFW();
 void process_input(GLFWwindow* window, float deltaTime);
@@ -290,6 +301,7 @@ private:
 class Sphere
 {
 public:
+    const char* name;
     unsigned int VAO, textureId;
     glm::vec3 position;
     glm::vec3 velocity;
@@ -299,7 +311,7 @@ public:
     int stackCount;
     unsigned indexCount;
     
-    Sphere(glm::vec3 pos, glm::vec3 velocity, float r, float m, const char* path) : position(pos), velocity(velocity), radius(r), mass(m), sectorCount(36), stackCount(18)
+    Sphere(const char *name, glm::vec3 pos, glm::vec3 velocity, float r, float m, const char* path) : name(name), position(pos), velocity(velocity), radius(r), mass(m), sectorCount(36), stackCount(18)
     {
         textureId = loadTexture(path);
         CreateSphere();
@@ -329,8 +341,11 @@ public:
     
     void update(float deltaTime)
     {
-        // velocity.y += -9.81f * deltaTime * 0.2f;
         position += velocity * deltaTime;
+        std::cout << name << " : (" 
+                  << position.x << ", " 
+                  << position.y << ", " 
+                  << position.z << ")" << std::endl;
     }
     
     void applyGravity(const Sphere& other, float deltaTime)
@@ -338,7 +353,7 @@ public:
         glm::vec3 direction = other.position - position;
         float distance = glm::length(direction);
         
-        if (distance < 0.1f)
+        if (distance < 0.25f)
         {
             std::cout<< "Distance is too short.. Distance : " << distance << std::endl;
             return;
@@ -504,39 +519,37 @@ int main()
     //    std::vector<float>{0.0f, 0.0f},
     //    radius, res, m
     //);
-
     
     
-    //Spheres
+    // Spheres
     std::vector<Sphere> solarSystem;
     
-    //Sun
-    solarSystem.emplace_back(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), 0.2f, 100.0f, "Textures/Sun.jpg");
+    // Sun - Fixed at center
+    solarSystem.emplace_back("Sun", glm::vec3(0.0f), glm::vec3(0.0f), 0.2f, 100.0f, "Textures/Sun.jpg");
     
-    //Earth
-    solarSystem.emplace_back(glm::vec3(1.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 1.5f), 0.05f, 1.0f, "Textures/Earth.jpg");
+    // Mercury
+    solarSystem.emplace_back("Mercury", glm::vec3(0.4f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 15.8f), 0.02f, 0.05f, "Textures/Mercury.jpg");
     
-    // //Mars
-    // solarSystem.emplace_back(glm::vec3(1.f, 0.0f, 0.0f), glm::vec3(0.1f, 0.2f, 0.0f), 0.2f, 10.0f, "Textures/Mars.jpg");
-    //
-    // //Jupiter
-    // spheres.emplace_back(glm::vec3(0.5f, 0.0f, 0.0f), glm::vec3(0.1f, 0.2f, 0.0f), 0.2f, 10.0f, "Textures/Jupiter.jpg");
-    //
-    // //Neptune
-    // spheres.emplace_back(glm::vec3(1.5f, 0.0f, 0.0f), glm::vec3(0.1f, 0.2f, 0.0f), 0.2f, 10.0f, "Textures/Neptune.jpg");
-    //
-    // //Saturn
-    // spheres.emplace_back(glm::vec3(2.0f, 0.0f, 0.0f), glm::vec3(0.1f, 0.2f, 0.0f), 0.2f, 10.0f, "Textures/Saturn.jpg");
-    //
-    // //Uranus
-    // spheres.emplace_back(glm::vec3(2.5f, 0.0f, 0.0f), glm::vec3(0.1f, 0.2f, 0.0f), 0.2f, 10.0f, "Textures/Uranus.jpg");
-    //
-    // //Venus
-    // spheres.emplace_back(glm::vec3(3.0f, 0.0f, 0.0f), glm::vec3(0.1f, 0.2f, 0.0f), 0.2f, 10.0f, "Textures/Venus.jpg");
-    //
-    // //Mercury
-    // spheres.emplace_back(glm::vec3(3.5f, 0.0f, 0.0f), glm::vec3(0.1f, 0.2f, 0.0f), 0.2f, 10.0f, "Textures/Mercury.jpg");
+    // Venus
+    solarSystem.emplace_back("Venus", glm::vec3(0.7f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 11.9f), 0.04f, 0.1f, "Textures/Venus.jpg");
+    
+    // Earth
+    solarSystem.emplace_back("Earth", glm::vec3(1.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 10.0f), 0.05f, 0.1f, "Textures/Earth.jpg");
+    
+    // Mars
+    solarSystem.emplace_back("Mars", glm::vec3(1.5f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 8.1f), 0.03f, 0.08f, "Textures/Mars.jpg");
+    
+    // Jupiter
+    solarSystem.emplace_back("Jupiter", glm::vec3(3.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 5.7f), 0.12f, 1.0f, "Textures/Jupiter.jpg");
 
+    // Saturn
+    solarSystem.emplace_back("Saturn", glm::vec3(4.5f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 4.7f), 0.10f, 0.8f, "Textures/Saturn.jpg");
+    
+    // Uranus
+    solarSystem.emplace_back("Uranus", glm::vec3(7.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 3.8f), 0.07f, 0.6f, "Textures/Uranus.jpg");
+    
+    // Neptune
+    solarSystem.emplace_back("Neptune", glm::vec3(9.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 3.3f), 0.07f, 0.6f, "Textures/Neptune.jpg");
 
     float lastFrame = 0;
 
@@ -551,6 +564,7 @@ int main()
         
         float currentTime = glfwGetTime();
         float deltaTime = currentTime - lastFrame;
+        deltaTime = glm::min(deltaTime, 0.016f); // min 60 fps cap
         lastFrame = currentTime;
 
         process_input(window, deltaTime);
@@ -571,19 +585,36 @@ int main()
         }*/
         
         //Sphere
-         for (size_t i = 0; i < solarSystem.size(); i++)
-         {
-             if (i == 0) continue; // The Sun stays fixed at (0,0,0)
-             
-             for (size_t j = 0; j < solarSystem.size(); j++)
-             {
-                 if (i != j) solarSystem[i].applyGravity(solarSystem[j], deltaTime);
-             }
-         }
+         // for (size_t i = 0; i < solarSystem.size(); i++)
+         // {
+         //     //if (i == 0) continue; // The Sun stays fixed at (0,0,0)
+         //     
+         //     for (size_t j = 1; j < solarSystem.size(); j++) // skipping the sun , not pulling the sun towards others
+         //     {
+         //         if (i != j) solarSystem[i].applyGravity(solarSystem[j], deltaTime);
+         //     }
+         // }
+
+
+        deltaTime = std::min(deltaTime, 0.25f);
+        accumulator += deltaTime;
         
-         for (auto& s : solarSystem)
-         {
-             s.update(deltaTime);
+        float timeSpeed = 0.1f; // The planets moving fast , for better visual doing this
+        
+        while (accumulator >= fixedDeltaTime){
+                float scaleDt = fixedDeltaTime * timeSpeed;
+            
+                for (size_t i = 1; i < solarSystem.size(); i++)
+                {
+                    solarSystem[i].applyGravity(solarSystem[0], scaleDt);
+                }
+                
+                 for (auto& s : solarSystem)
+                 {
+                     s.update(scaleDt);
+                 }
+                 
+                 accumulator -= fixedDeltaTime;
          }
 
         //camera
@@ -772,7 +803,7 @@ unsigned int loadTexture(const char* path)
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     
     int width, height, nrChannels;  
-    stbi_set_flip_vertically_on_load(true);
+    // stbi_set_flip_vertically_on_load(true);
     unsigned char* data = stbi_load(path, &width, &height, &nrChannels, 0);
     
     if (data)
